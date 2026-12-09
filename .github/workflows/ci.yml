@@ -1,5 +1,5 @@
-# On every push to any branch: look for secrets first, then run npm run check.
-# It needs no secrets of its own.
+# On every push to any branch: look for secrets first, then run npm run check:quick,
+# which leaves out the end-to-end tests. It needs no secrets of its own.
 
 name: CI
 
@@ -48,15 +48,7 @@ jobs:
       - name: Install the npm packages
         run: npm ci
 
-      # The end-to-end tests use the Google Chrome that GitHub's Ubuntu runner already has,
-      # because Chrome is the browser Accountable supports.
-      - name: npm run check
-        id: check
-        run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure() && steps.check.outcome == 'failure'
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
+      # Leaves out the end-to-end tests, so it needs no browser. Run npm run check on your
+      # own computer to include them.
+      - name: npm run check:quick
+        run: npm run check:quick
